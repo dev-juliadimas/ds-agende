@@ -57,6 +57,16 @@ const ICARA = {
     sex: [['06:00', 'CROSS'], ['07:00', 'CROSS'], ['08:00', 'CROSS'], ['12:10', 'HYROX'], ['16:30', 'CROSS'], ['17:30', 'CROSS'], ['18:30', 'HYROX'], ['19:30', 'CROSS']],
     sab: [['09:30', 'AULAO']],
   },
+  // Aula experimental: máximo por turma. Todos os coaches e horários recebem experimental
+  // (box confirmou em 23/11/2026). O número exato ainda não foi confirmado: fica 5.
+  trialQuota: 5,
+
+  // Wellhub/Totalpass (box, 23/11/2026): sem cota separada, valem para todas as modalidades
+  // (CROSS, HY-FITNESS, STRONG e Aulão). O aluno faz check-in no app do parceiro ao chegar
+  // e a recepção valida no portal; geralmente avisa antes pelo WhatsApp.
+  // Aparece na seção de planos da página pública. Vazio = a frase não aparece.
+  partners: ['Wellhub', 'TotalPass'],
+
   // Rótulo de destaque no card (opcional)
   specials: { AULAO: 'Aulão de Sábado' },
 

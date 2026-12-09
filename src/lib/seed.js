@@ -81,7 +81,7 @@ function buildPresetSlots(preset) {
         modality,
         coach: d.key === 'sab' ? 'Coach Bia' : COACH_MAP[t] || 'Coach Rafa',
         capacity: preset.modalities?.[modality]?.capacity ?? (d.key === 'sab' ? 20 : CAP_MAP[t] || 12),
-        trialQuota: 5,
+        trialQuota: preset.trialQuota ?? 5,
         override: null,
         special: preset.specials?.[modality] || null,
         closed: false,

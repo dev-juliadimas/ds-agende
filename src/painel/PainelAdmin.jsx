@@ -27,7 +27,9 @@ import WodGestao from './WodGestao'
 import EquipeGestao from './EquipeGestao'
 import CadastroAlunos, { ResetPasswordButton } from './CadastroAlunos'
 import { SpecialDaysButton } from './DatasEspeciais'
+import { GradeButton } from './GradeRegras'
 import { useNotices } from '../avisos/shared'
+import { NotificationBell, useNotificacoes } from './Notificacoes'
 
 const MONTHS = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro']
 const firstName = (n) => String(n || '').split(' ')[0]
@@ -35,7 +37,7 @@ const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toL
 
 /* ---------- moldura ---------- */
 
-function Shell({ box, slug, theme, toggle, onLogout, kicker = 'Painel', children }) {
+function Shell({ box, slug, theme, toggle, onLogout, kicker = 'Painel', extra, children }) {
   const [logoOk, setLogoOk] = useState(true)
   return (
     <div className="min-h-dvh bg-canvas text-fg">
@@ -57,6 +59,7 @@ function Shell({ box, slug, theme, toggle, onLogout, kicker = 'Painel', children
                 Ver agenda
               </Link>
             )}
+            {extra}
             <ThemeToggle theme={theme} onToggle={toggle} />
             {onLogout && (
               <button onClick={onLogout} aria-label="Sair" title="Sair" className="rounded-lg p-2 text-fg-muted hover:bg-card hover:text-fg">
@@ -339,7 +342,7 @@ function Alunos({ box, me, members, staff, notify, reload }) {
 
 /* ---------- página ---------- */
 
-function Dashboard({ box, me, notify }) {
+function Dashboard({ box, me, notify, focus, leadsTick }) {
   // avisos: um canal Realtime só, para o contador de pendentes e a aba Avisos
   const notices = useNotices(box.id, {
     onNew: (n) => n.status === 'pending' && n.created_by !== me?.id && notify(`Nova solicitação de aviso${n.author_name ? ` de ${n.author_name.split(' ')[0]}` : ''}: ${n.title}`),
@@ -364,6 +367,19 @@ function Dashboard({ box, me, notify }) {
   useEffect(() => {
     load()
   }, [load])
+
+  // chegou "Quero ser chamado" pelo Realtime: atualiza a lista de Interessados
+  useEffect(() => {
+    if (leadsTick) load()
+  }, [leadsTick]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // "Ver cadastro" no sino: abre Interessados já filtrado pelo WhatsApp do lead
+  useEffect(() => {
+    if (!focus) return
+    setTab('interessados')
+    setQ(focus.q)
+    load()
+  }, [focus]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const filtered = useMemo(() => {
     if (data.status !== 'ok') return { members: [], leads: [] }
@@ -482,6 +498,12 @@ function Dashboard({ box, me, notify }) {
         {tab === 'interessados' && <Interessados members={filtered.members} leads={filtered.leads} box={box} notify={notify} reload={load} />}
         {tab === 'turmas' && (
           <>
+            <GradeButton
+              box={box}
+              staff={data.members.filter((m) => (m.role === 'coach' || m.role === 'owner') && m.active !== false && !m.is_test)}
+              notify={notify}
+              onChanged={() => setTurmasKey((k) => k + 1)}
+            />
             <SpecialDaysButton
               box={box}
               staff={data.members.filter((m) => (m.role === 'coach' || m.role === 'owner') && m.active !== false)}
@@ -524,6 +546,15 @@ export default function PainelAdmin() {
   const [boxState, setBoxState] = useState('loading')
   const [view, setView] = useState('loading') // loading | auth | denied | painel | coach
   const [me, setMe] = useState(null)
+  const [focus, setFocus] = useState(null)
+  const [leadsTick, setLeadsTick] = useState(0)
+  const notif = useNotificacoes(view === 'painel' ? box?.id : null, {
+    onNew: (n) => {
+      if (n.tipo !== 'quero_ser_chamado') return
+      push(`🔔 ${n.titulo}: ${n.nome || 'novo contato'}${n.contexto ? ` · ${n.contexto}` : ''}`)
+      setLeadsTick((t) => t + 1)
+    },
+  })
 
   useEffect(() => {
     if (!isSupabaseConfigured) return setBoxState('error')
@@ -581,7 +612,9 @@ export default function PainelAdmin() {
   }
 
   return (
-    <Shell box={box} slug={slug} theme={theme} toggle={toggle} kicker={view === 'coach' ? 'Painel do coach' : view === 'painel' ? 'Painel do administrador' : 'Painel'} onLogout={view === 'painel' || view === 'coach' || view === 'denied' ? logout : null}>
+    <Shell box={box} slug={slug} theme={theme} toggle={toggle} kicker={view === 'coach' ? 'Painel do coach' : view === 'painel' ? 'Painel do administrador' : 'Painel'} onLogout={view === 'painel' || view === 'coach' || view === 'denied' ? logout : null}
+      extra={view === 'painel' && <NotificationBell box={box} notif={notif} onOpenLead={(n) => setFocus({ q: String(n.telefone || '').replace(/\D/g, '').slice(-9) || n.nome || '' })} />}
+    >
       <ToastStack toasts={toasts} />
       {view === 'loading' && <Center />}
       {view === 'auth' && (
@@ -600,7 +633,7 @@ export default function PainelAdmin() {
           </Empty>
         </div>
       )}
-      {view === 'painel' && <Dashboard box={box} me={me} notify={push} />}
+      {view === 'painel' && <Dashboard box={box} me={me} notify={push} focus={focus} leadsTick={leadsTick} />}
       {view === 'coach' && me && <CoachDashboard box={box} me={me} notify={push} />}
       {/* pedido de troca de aula para quem entrou: abre na frente, em qualquer aba */}
       {(view === 'painel' || view === 'coach') && me && <IncomingSwapsPrompt box={box} notify={push} />}

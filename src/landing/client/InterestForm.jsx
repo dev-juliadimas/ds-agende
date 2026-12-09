@@ -1,7 +1,8 @@
 /*
  * "Tenho interesse" na página pública do box (/clientes/:slug).
  * Grava em leads via submit_lead (sem login) — supabase/migrations/20261123_painel_admin.sql.
- * O dono vê e acompanha no Painel (/clientes/:slug/painel → Interessados).
+ * O dono vê e acompanha no Painel (/clientes/:slug/painel → Interessados) e recebe na hora
+ * no sino do topo: trigger em leads → notificacoes (supabase/migrations/20261212_notificacoes_admin.sql).
  */
 import { useState } from 'react'
 import { Check, Loader2, Send } from 'lucide-react'

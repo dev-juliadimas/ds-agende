@@ -416,7 +416,7 @@ function Plans({ box }) {
       <SectionTitle
         kicker="Planos"
         title="Quanto custa treinar aqui"
-        text={`Preço por mês. Nos planos trimestral, semestral e anual o valor mensal cai.${box.payments?.length ? ` Pagamento por ${box.payments.join(' ou ')}.` : ''}`}
+        text={`Preço por mês. Nos planos trimestral, semestral e anual o valor mensal cai.${box.payments?.length ? ` Pagamento por ${box.payments.join(' ou ')}.` : ''}${box.partners?.length ? ` Aceitamos ${box.partners.join(' e ')} em todas as modalidades: faça o check-in no app ao chegar.` : ''}`}
       />
 
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">

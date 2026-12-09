@@ -231,3 +231,53 @@ export function resetStudentPassword({ boxId, personId }) {
 
 /** Por pessoa: { person_id, has_cpf, must_change_password, can_reset, reset_source } */
 export const fetchStudentAccess = async (boxId) => (await read('admin_student_access', { p_box: boxId })) || []
+
+/* ---------- grade semanal e regras (migrations/20261213_grade_e_regras.sql) ---------- */
+
+/** { rules, modalities, slots } — slots ativos com reservas futuras e alunos de horário fixo. */
+export const fetchGrade = (boxId) => read('admin_get_grade', { p_box: boxId })
+
+/** Cria (slotId vazio) ou edita uma turma da grade. time = 'HH:MM'. */
+export function saveSlot({ boxId, slotId, weekday, time, duration, capacity, trialQuota, modalityId, coachId, level, label }) {
+  return call(
+    'admin_save_slot',
+    {
+      p_box: boxId,
+      p_slot: slotId || null,
+      p_weekday: Number(weekday),
+      p_time: time,
+      p_duration: Number(duration),
+      p_capacity: Number(capacity),
+      p_trial_quota: Number(trialQuota),
+      p_modality: modalityId || null,
+      p_coach: coachId || null,
+      p_level: level || 'misto',
+      p_label: label || null,
+    },
+    (r) => {
+      const base = r?.created ? 'Turma criada. Já aparece na agenda dos alunos.' : 'Turma salva.'
+      const reopened = r?.reopened_sessions ? ` ${r.reopened_sessions} aula(s) que tinham sido canceladas voltaram.` : ''
+      const over = r?.over_capacity
+        ? ` Atenção: ${r.over_capacity} aula(s) já têm mais reservas que as vagas novas. Ninguém foi tirado.`
+        : ''
+      return base + reopened + over
+    },
+  )
+}
+
+export function removeSlot({ slotId }) {
+  return call('admin_remove_slot', { p_slot: slotId }, (r) => {
+    const parts = []
+    if (r?.cancelled_bookings) parts.push(`${r.cancelled_bookings} reserva(s) desfeita(s)`)
+    if (r?.fixed_students) parts.push(`${r.fixed_students} horário(s) fixo(s) desligado(s)`)
+    return `Turma removida da grade.${parts.length ? ` ${parts.join(' e ')}: avise os alunos.` : ''}`
+  })
+}
+
+export function setBoxRules({ boxId, minCancelMinutes, bookAheadDays, graceDays }) {
+  return call(
+    'admin_set_box_rules',
+    { p_box: boxId, p_min_cancel_minutes: Number(minCancelMinutes), p_book_ahead_days: Number(bookAheadDays), p_grace_days: Number(graceDays) },
+    'Regras salvas. Já valem para as próximas reservas.',
+  )
+}

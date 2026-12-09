@@ -92,6 +92,14 @@ export const ERROR_MESSAGES = {
   HORARIO_INVALIDO: 'Informe a data e o horário da aula.',
   DURACAO_INVALIDA: 'A duração deve ficar entre 15 e 240 minutos.',
   CAPACIDADE_INVALIDA: 'As vagas devem ficar entre 1 e 200.',
+  // grade semanal e regras (migrations/20261213_grade_e_regras.sql)
+  COTA_INVALIDA: 'A cota de experimental vai de 0 até o número de vagas da turma.',
+  NIVEL_INVALIDO: 'Escolha o nível da turma.',
+  NOME_TURMA_INVALIDO: 'O nome da turma pode ter até 40 letras.',
+  MODALIDADE_INVALIDA: 'Escolha uma modalidade ativa do box.',
+  HORARIO_OCUPADO: 'Já existe uma turma nesse dia e horário. Edite a que já existe.',
+  HORARIO_COM_ALUNOS: 'Esta turma tem alunos com reserva ou horário fixo, então o dia e o horário não podem mudar. Crie a turma no horário novo e remova esta.',
+  REGRA_INVALIDA: 'Valores fora do permitido: cancelamento até 48 h, agenda até 60 dias e carência até 15 dias.',
   // cancel_booking
   FORA_DO_PRAZO: 'Prazo de cancelamento encerrado. Fale com o coach.',
   // checkin_qr
